@@ -5,7 +5,7 @@ import { pageCopy } from "@/lib/i18n/pages"
 import { pageMetadata } from "@/lib/seo"
 import { getUi } from "@/lib/i18n/ui"
 import { socialLinks } from "@/lib/site"
-import HomeHeroMedia from "@/components/home-hero-media"
+import Hero from "@/components/hero"
 import WaitlistForm from "@/components/waitlist-form"
 import RiskDisclaimer from "@/components/risk-disclaimer"
 import { notFound } from "next/navigation"
@@ -26,25 +26,21 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
 
   return (
     <div>
-      <section className="relative flex min-h-[100svh] items-end overflow-hidden">
-        <HomeHeroMedia playLabel={locale === "de" ? "Video abspielen" : "Play video"} />
-        <div className="relative z-10 mx-auto w-full max-w-5xl px-6 pb-20 pt-36">
-          <p className="text-sm uppercase tracking-[0.2em] text-[#93c5fd]">{copy.kicker}</p>
-          <h1 className="mt-4 max-w-4xl text-4xl font-medium leading-tight text-white md:text-6xl">{copy.title}</h1>
-          <p className="mt-6 max-w-2xl text-lg leading-relaxed text-white/80">{copy.sub}</p>
-          <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-            <Link href={localizePath(locale, "/waitlist")} className="rounded-full bg-[#93c5fd] px-6 py-3 text-center font-medium text-black">
-              {cta}
-            </Link>
-            <Link href={localizePath(locale, "/how-to-get-xcoin")} className="rounded-full border border-white/30 px-6 py-3 text-center text-white">
-              {copy.learn}
-            </Link>
-            <Link href={localizePath(locale, "/validator")} className="rounded-full border border-white/30 px-6 py-3 text-center text-white">
-              {copy.validator}
-            </Link>
-          </div>
-          <RiskDisclaimer locale={locale} className="mt-4 max-w-xl" />
+      <Hero locale={locale} />
+
+      <section className="mx-auto max-w-5xl px-6 py-16">
+        <div className="flex flex-col gap-3 sm:flex-row">
+          <Link href={localizePath(locale, "/waitlist")} className="rounded-full bg-[#93c5fd] px-6 py-3 text-center font-medium text-black">
+            {cta}
+          </Link>
+          <Link href={localizePath(locale, "/how-to-get-xcoin")} className="rounded-full border border-white/30 px-6 py-3 text-center text-white">
+            {copy.learn}
+          </Link>
+          <Link href={localizePath(locale, "/validator")} className="rounded-full border border-white/30 px-6 py-3 text-center text-white">
+            {copy.validator}
+          </Link>
         </div>
+        <RiskDisclaimer locale={locale} className="mt-4 max-w-xl" />
       </section>
 
       <section className="mx-auto max-w-5xl px-6 py-16">
