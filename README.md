@@ -1,75 +1,68 @@
-# Xcoin Website
+# Xcoin website
 
-A modern Next.js website for Xcoin - The Future of Finance.
+Marketing site for the pre-launch Xcoin project. Next.js 16, React 19, Tailwind CSS 4, Prisma, and PostgreSQL.
 
-## Tech Stack
+English lives under `/en`, German under `/de`. Article pages that are not in the translated set stay in English on both locales.
 
-- **Next.js 16** - React framework
-- **TypeScript** - Type safety
-- **Tailwind CSS v4** - Styling
-- **Vercel Analytics** - Analytics
+## Facts used in the copy
 
-## Getting Started
+- XXX Token price: **EUR 10** per token.
+- Redemption at DAG launch: **1 XXX Token = 1 Xcoin**.
+- XXX Tokens are planned on **Solana**.
+- **21 million** Xcoins, created at genesis. No mining. No staking. Validators earn transaction fees only.
+- DAG+ consensus, zk-STARKs, post-quantum signatures, privacy by default, optional view keys.
+- Funding goal: **EUR 6 million**.
+- “Xcoin” is a placeholder name until shortly before launch.
+- There is no sale on this website. Every buy-style button goes to the waitlist.
 
-### Prerequisites
-
-- Node.js 18+ 
-- pnpm (or npm/yarn)
-
-### Installation
+## Run locally
 
 ```bash
-# Install dependencies
+cp .env.example .env
+# Set DATABASE_URL to a real PostgreSQL database before collecting signups.
 pnpm install
-
-# Run development server
+pnpm db:migrate
 pnpm dev
-
-# Build for production
-pnpm build
-
-# Start production server
-pnpm start
 ```
 
-## Deployment on Vercel
+`pnpm build` runs `prisma generate`. The variable `DATABASE_URL` must exist for Prisma. The build script falls back to a non-connecting placeholder URL so generation can finish without a live database. The waitlist API will fail until a real database has been migrated.
 
-### Option 1: Deploy via Vercel Dashboard (Recommended)
+## Environment variables
 
-1. Push your code to GitHub
-2. Go to [vercel.com](https://vercel.com) and sign in
-3. Click "Add New Project"
-4. Import your GitHub repository
-5. Vercel will auto-detect Next.js settings
-6. Click "Deploy"
+| Variable | Required | Purpose |
+| --- | --- | --- |
+| `DATABASE_URL` | Yes, for signups | PostgreSQL connection string |
+| `NEXT_PUBLIC_SITE_URL` | Yes, in production | Canonical origin, sitemap, confirmation links |
+| `WAITLIST_IP_SALT` | Yes, before production | Salt for the SHA-256 hash of the requester IP. **TODO:** set a long random value and do not commit it |
+| `WAITLIST_REQUIRE_DOUBLE_OPT_IN` | No | `true` keeps a signup pending until the email link is opened |
+| `RESEND_API_KEY` | Only for double opt-in mail | Resend API key. **TODO:** create one before requiring confirmation |
+| `EMAIL_FROM` | Only with Resend | Verified from-address, for example `Xcoin <noreply@example.com>` |
+| `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD`, `SMTP_FROM`, `SMTP_TO` | No | Documented for a later mailer. The waitlist sender uses Resend, not these variables |
 
-### Option 2: Deploy via Vercel CLI
+Leave `WAITLIST_REQUIRE_DOUBLE_OPT_IN` unset or `false` until `RESEND_API_KEY` and `EMAIL_FROM` work. Otherwise new rows stay pending and no email is sent (`status: pending_no_mail`).
+
+Apply the schema:
 
 ```bash
-# Install Vercel CLI
-npm i -g vercel
-
-# Login to Vercel
-vercel login
-
-# Deploy
-vercel
-
-# Deploy to production
-vercel --prod
+pnpm db:migrate
 ```
 
-## Project Structure
+The initial migration creates `contacts`, `validator_applications`, and `waitlist_signups`.
 
-```
-├── app/              # Next.js app directory
-├── components/       # React components
-├── lib/             # Utility functions
-├── public/          # Static assets
-└── styles/          # Global styles
-```
+## Still to fill in
 
-## Environment Variables
+See the German pull-request description for the full checklist. Short version:
 
-If needed, add environment variables in Vercel dashboard under Project Settings → Environment Variables.
+- Impressum and privacy policy fields marked `[PLACEHOLDER]`
+- Social URLs in `lib/site.ts` (`TODO`, currently `example.com`)
+- `WAITLIST_IP_SALT`, `DATABASE_URL`, and optional Resend keys
+- Missing video: the previous homepage also referenced `/vid/xcoin-vid.mp4`, which is not in this repository. The new hero uses `/xcoin-vid-compressed.mp4` and `/xcoin-vid-poster.jpg`. No smaller mobile encode of that hero is in the repo, so phones show the poster until play is pressed.
 
+## Routes worth knowing
+
+- `/en` and `/de` — homepage with `#waitlist`
+- `/en/waitlist` and `/de/waitlist`
+- `/en/how-to-get-xcoin` and `/de/how-to-get-xcoin`
+- `/en/impressum`, `/en/datenschutz`, `/en/legal` (and the `/de` copies)
+- `POST /api/waitlist` — stores a signup
+- `GET /api/waitlist/confirm?token=` — confirms a double opt-in token

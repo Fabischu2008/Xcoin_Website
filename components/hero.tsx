@@ -141,7 +141,7 @@ export default function Hero() {
               <div className="hero-feature-item">DAO-Governed</div>
               <div className="hero-feature-item">Unlinkable Outputs</div>
               <div className="hero-feature-item">Untraceable Transactions</div>
-              <div className="hero-feature-item">AES-512 Cascade Encryption</div>
+              <div className="hero-feature-item">AES-256-GCM authenticated encryption</div>
       </div>
           </div>
 

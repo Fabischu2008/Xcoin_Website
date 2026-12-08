@@ -22,14 +22,12 @@ const nextConfig = {
   // Compression
   compress: true,
   
-  // Performance optimizations
-  swcMinify: true, // SWC Minification für bessere Performance
+  // Performance optimizations (swcMinify und optimizeFonts sind in Next.js 16 standardmäßig aktiv)
   poweredByHeader: false, // Security + Performance
   reactStrictMode: true,
   
   // Production optimizations
   productionBrowserSourceMaps: false, // Disable source maps in production for smaller bundle
-  optimizeFonts: true, // Automatically optimize fonts
   
   // Experimental features
   experimental: {

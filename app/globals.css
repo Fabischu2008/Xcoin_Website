@@ -728,6 +728,28 @@
   pointer-events: none;
 }
 
+/* Hero Video Loader */
+.hero-video-loader {
+  position: relative;
+  width: 60px;
+  height: 60px;
+}
+
+.hero-video-loader-spinner {
+  width: 100%;
+  height: 100%;
+  border: 3px solid rgba(147, 197, 253, 0.2);
+  border-top-color: #93c5fd;
+  border-radius: 50%;
+  animation: hero-video-spin 1s linear infinite;
+}
+
+@keyframes hero-video-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
 .hero-content {
   margin-left: auto;
   margin-right: 0; /* Margin rechts entfernen */
@@ -1013,6 +1035,52 @@
   z-index: 50;
   background: transparent;
   transition: all 0.4s ease;
+}
+
+.header--scrolled {
+  background: rgba(7, 11, 20, 0.88);
+  backdrop-filter: blur(16px);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.nav-dropdown { position: relative; }
+.nav-dropdown-panel {
+  display: none;
+  position: absolute;
+  top: calc(100% - 0.25rem);
+  left: 0;
+  min-width: 16rem;
+  padding: 0.5rem;
+  background: rgba(7, 11, 20, 0.96);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 0.85rem;
+  z-index: 60;
+}
+.nav-dropdown:hover .nav-dropdown-panel,
+.nav-dropdown:focus-within .nav-dropdown-panel { display: flex; flex-direction: column; }
+.nav-dropdown-link {
+  padding: 0.65rem 0.8rem;
+  border-radius: 0.6rem;
+  color: white;
+  font-size: 0.95rem;
+}
+.nav-dropdown-link:hover { background: rgba(147, 197, 253, 0.12); }
+.header-cta {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 999px;
+  background: #93c5fd;
+  color: black;
+  padding: 0.6rem 1rem;
+  font-size: 0.95rem;
+}
+.header-lang {
+  color: white;
+  font-size: 0.85rem;
+  letter-spacing: 0.08em;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  border-radius: 999px;
+  padding: 0.35rem 0.7rem;
 }
 
 .header-nav {
@@ -2445,26 +2513,6 @@
   right: 0;
   bottom: 0;
   pointer-events: none;
-}
-
-/* Unicorn Studio bg-wrapper */
-.bg-wrapper {
-  justify-content: center;
-  align-items: center;
-  width: 100%;
-  height: 100%;
-  display: flex;
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  overflow: hidden;
-  z-index: 1;
-}
-
-.bg-wrapper canvas {
-  position: absolute;
 }
 
 /* Unicorn Studio bg-wrapper */

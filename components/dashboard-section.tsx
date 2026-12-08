@@ -50,15 +50,13 @@ interface DashboardItem {
   href: string
 }
 
-const LOGO_FILTER = 'brightness(0) saturate(100%) invert(67%) sepia(89%) saturate(1234%) hue-rotate(185deg) brightness(101%) contrast(101%)'
-
 // Exactly 9 items per category for 3x3 grid
 const dashboardItems: DashboardItem[] = [
   // Xcoin category - 9 items
   {
     id: 1,
     category: "xcoin",
-    title: "Xcoin Will Replace Bitcoin",
+    title: "How Xcoin compares with Bitcoin",
     image: "/img/xcoin_grid/box1.jpeg",
     href: "/why-xcoin-replaces-bitcoin",
   },
@@ -72,9 +70,9 @@ const dashboardItems: DashboardItem[] = [
   {
     id: 3,
     category: "xcoin",
-    title: "The Man in the Background",
+    title: "Privacy by default",
     image: "/img/xcoin_grid/box3.jpeg",
-    href: "/the-man-in-the-background",
+    href: "/what-is-privacy-by-default",
   },
   {
     id: 4,
@@ -114,7 +112,7 @@ const dashboardItems: DashboardItem[] = [
   {
     id: 9,
     category: "xcoin",
-    title: "Get XXX Tokens",
+    title: "What XXX Tokens are",
     image: "/img/xcoin_grid/box8.jpeg",
     href: "/what-are-xxx-tokens",
   },
@@ -474,12 +472,11 @@ export default function DashboardSection() {
                       >
                         <div className="db-nav__icon flex h-12 w-12 items-center justify-center">
                           <Image
-                            src="/xcoin-logo.png"
+                            src="/img/xcoin.svg"
                             alt={item.label}
                             width={45}
                             height={45}
                             className="animate-spin [animation-duration:10000ms] object-contain"
-                            style={{ filter: LOGO_FILTER }}
                             unoptimized
                           />
                         </div>
@@ -520,7 +517,7 @@ export default function DashboardSection() {
                           <div className="text-center">
                             <div className="mx-auto mb-2 flex h-16 w-16 items-center justify-center rounded-full bg-accent/10">
                               <Image
-                                src="/xcoin-logo.png"
+                                src="/img/xcoin.svg"
                                 alt="Xcoin"
                                 width={32}
                                 height={32}

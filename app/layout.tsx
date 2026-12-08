@@ -1,112 +1,42 @@
-import type React from "react"
 import type { Metadata, Viewport } from "next"
-import Script from "next/script"
 import { Analytics } from "@vercel/analytics/next"
 import "./globals.css"
-import Header from "@/components/header"
-import Footer from "@/components/footer"
-import RotatingFavicon from "@/components/rotating-favicon"
+import { ogImage, siteUrl } from "@/lib/seo"
 
 export const metadata: Metadata = {
+  metadataBase: new URL(siteUrl),
   title: {
-    default: "Xcoin - The Future of Finance",
+    default: "Xcoin — private, quantum-safe cryptocurrency",
     template: "%s | Xcoin",
   },
   description:
-    "A truly private, quantum-secure, and community-governed cryptocurrency. Fixed supply of 21 million. Zero inflation. Zero-knowledge privacy by default.",
-  keywords: ["cryptocurrency", "privacy", "quantum-secure", "DAG", "blockchain", "decentralized", "Xcoin", "private finance"],
-  authors: [{ name: "Xcoin" }],
-  creator: "Xcoin",
-  publisher: "Xcoin",
-  formatDetection: {
-    email: false,
-    address: false,
-    telephone: false,
-  },
-  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || "https://xcoin-website.vercel.app"),
-  alternates: {
-    canonical: "/",
-  },
+    "Pre-launch site for a private, quantum-safe cryptocurrency. Fixed supply of 21 million coins, created at genesis, no mining.",
   openGraph: {
     type: "website",
-    locale: "en_US",
-    url: "/",
-    title: "Xcoin - The Future of Finance",
-    description:
-      "A truly private, quantum-secure, and community-governed cryptocurrency. Fixed supply of 21 million. Zero inflation. Zero-knowledge privacy by default.",
     siteName: "Xcoin",
-    images: [
-      {
-        url: "/img/xcoin.svg",
-        width: 1200,
-        height: 630,
-        alt: "Xcoin Logo",
-      },
-    ],
+    images: [ogImage],
   },
   twitter: {
     card: "summary_large_image",
-    title: "Xcoin - The Future of Finance",
-    description:
-      "A truly private, quantum-secure, and community-governed cryptocurrency. Fixed supply of 21 million. Zero inflation. Zero-knowledge privacy by default.",
-    images: ["/img/xcoin.svg"],
-    creator: "@xcoin",
+    images: [ogImage.url],
   },
-  robots: {
-    index: true,
-    follow: true,
-    googleBot: {
-      index: true,
-      follow: true,
-      "max-video-preview": -1,
-      "max-image-preview": "large",
-      "max-snippet": -1,
-    },
-  },
+  robots: { index: true, follow: true },
 }
 
 export const viewport: Viewport = {
-  themeColor: "#0a0a0f",
+  themeColor: "#070b14",
 }
 
-export default function RootLayout({
-  children,
-}: Readonly<{
-  children: React.ReactNode
-}>) {
+export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" className="dark">
+    <html lang="en" className="dark" suppressHydrationWarning>
       <head>
-        {/* Font Preloading - Nur kritische Fonts für bessere Performance */}
-        <link
-          rel="preload"
-          href="/fonts/PPNeueMontreal-Regular.woff2"
-          as="font"
-          type="font/woff2"
-          crossOrigin="anonymous"
-        />
-        {/* Medium Font lazy load - wird automatisch geladen wenn benötigt */}
-        <link
-          rel="preload"
-          href="/fonts/PPNeueMontreal-Medium.woff2"
-          as="font"
-          type="font/woff2"
-          crossOrigin="anonymous"
-        />
-        <link rel="icon" href="/favicon.ico" />
-        <link rel="shortcut icon" href="/favicon.ico" />
-        <link rel="apple-touch-icon" href="/favicon.ico" />
+        <link rel="preload" href="/fonts/PPNeueMontreal-Regular.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
+        <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
+        <link rel="apple-touch-icon" href="/xcoin-logo.png" />
       </head>
-      <body className="font-sans antialiased">
-        <Script
-          src="https://cdn.unicorn.studio/v1.3.1/unicornStudio.umd.js"
-          strategy="lazyOnload"
-          defer
-        />
-        <RotatingFavicon />
-        <Header />
-        <main className="min-h-screen">{children}</main>
-        <Footer />
+      <body className="font-sans antialiased bg-background text-foreground">
+        {children}
         <Analytics />
       </body>
     </html>

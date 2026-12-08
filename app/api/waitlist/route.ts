@@ -1,72 +1,95 @@
+import { createHash, randomBytes } from "crypto"
 import { NextResponse } from "next/server"
+import { prisma } from "@/lib/prisma"
+import { normalizeEmail, sendWaitlistConfirmation } from "@/lib/email"
+import { clientIp, rateLimit } from "@/lib/rate-limit"
+import { isLocale, type Locale } from "@/lib/i18n/config"
+import { ui } from "@/lib/i18n/ui"
+import { facts } from "@/lib/site"
 
-// Simple in-memory rate limiting (in production, use Redis or similar)
-const rateLimitMap = new Map<string, { count: number; resetTime: number }>()
+const WINDOW_MS = 15 * 60 * 1000
 
-const RATE_LIMIT_MAX_REQUESTS = 5
-const RATE_LIMIT_WINDOW_MS = 15 * 60 * 1000 // 15 minutes
-
-function checkRateLimit(identifier: string): boolean {
-  const now = Date.now()
-  const record = rateLimitMap.get(identifier)
-
-  if (!record || now > record.resetTime) {
-    rateLimitMap.set(identifier, { count: 1, resetTime: now + RATE_LIMIT_WINDOW_MS })
-    return true
-  }
-
-  if (record.count >= RATE_LIMIT_MAX_REQUESTS) {
-    return false
-  }
-
-  record.count++
-  return true
+function ipHash(ip: string): string {
+  const salt = process.env.WAITLIST_IP_SALT || "xcoin-waitlist-set-WAITLIST_IP_SALT"
+  return createHash("sha256").update(`${salt}:${ip}`).digest("hex")
 }
 
-function getClientIdentifier(request: Request): string {
-  // In production, use a more reliable method (IP + User-Agent, or API key)
-  const forwarded = request.headers.get("x-forwarded-for")
-  const ip = forwarded ? forwarded.split(",")[0] : "unknown"
-  return ip
-}
-
-function validateEmail(email: string): boolean {
-  const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
-  return emailRegex.test(email) && email.length <= 254
+function doubleOptInRequired(): boolean {
+  return process.env.WAITLIST_REQUIRE_DOUBLE_OPT_IN === "true"
 }
 
 export async function POST(request: Request) {
   try {
-    const { email } = await request.json()
-
-    // Validate email
-    if (!email || typeof email !== "string") {
-      return NextResponse.json({ error: "Please provide a valid email address" }, { status: 400 })
+    const body = await request.json()
+    if (typeof body?.website === "string" && body.website.trim() !== "") {
+      return NextResponse.json({ ok: true, status: "accepted" })
     }
 
-    const trimmedEmail = email.trim().toLowerCase()
+    const email = normalizeEmail(body?.email)
+    const consent = body?.consent === true
+    const locale: Locale = typeof body?.locale === "string" && isLocale(body.locale) ? body.locale : "en"
+    const source = typeof body?.source === "string" ? body.source.slice(0, 200) : null
 
-    if (!validateEmail(trimmedEmail)) {
-      return NextResponse.json({ error: "Please provide a valid email address" }, { status: 400 })
+    if (!email || !consent) {
+      return NextResponse.json({ error: "invalid" }, { status: 400 })
     }
 
-    // Rate limiting
-    const clientId = getClientIdentifier(request)
-    if (!checkRateLimit(clientId)) {
-      return NextResponse.json(
-        { error: "Too many requests. Please try again later." },
-        { status: 429 }
-      )
+    const ip = clientIp(request)
+    if (!rateLimit(`waitlist:ip:${ip}`, 5, WINDOW_MS) || !rateLimit(`waitlist:email:${email}`, 3, WINDOW_MS)) {
+      return NextResponse.json({ error: "rate" }, { status: 429 })
     }
 
-    // In a real implementation, you would:
-    // 1. Store it in a database (Supabase, Neon, etc.)
-    // 2. Send a confirmation email
-    // 3. Add to your email marketing service
+    const consentText = ui[locale].waitlist.consent
+    const token = randomBytes(32).toString("hex")
+    const requireConfirm = doubleOptInRequired()
+    const now = new Date()
 
-    return NextResponse.json({ message: "Successfully joined the waitlist!" }, { status: 200 })
-  } catch (error) {
-    // Log error in production logging service (e.g., Sentry, LogRocket)
-    return NextResponse.json({ error: "Something went wrong. Please try again." }, { status: 500 })
+    const existing = await prisma.waitlistSignup.findUnique({ where: { email } })
+    if (existing && existing.confirmedAt && !existing.unsubscribedAt) {
+      return NextResponse.json({ ok: true, status: "already" })
+    }
+
+    const saved = existing
+      ? await prisma.waitlistSignup.update({
+          where: { email },
+          data: {
+            locale,
+            consentAt: now,
+            consentText,
+            privacyVersion: facts.privacyVersion,
+            confirmToken: token,
+            confirmedAt: requireConfirm ? null : now,
+            unsubscribedAt: null,
+            source,
+            ipHash: ipHash(ip),
+          },
+        })
+      : await prisma.waitlistSignup.create({
+          data: {
+            email,
+            locale,
+            consentAt: now,
+            consentText,
+            privacyVersion: facts.privacyVersion,
+            confirmToken: token,
+            confirmedAt: requireConfirm ? null : now,
+            source,
+            ipHash: ipHash(ip),
+          },
+        })
+
+    if (requireConfirm) {
+      const origin = process.env.NEXT_PUBLIC_SITE_URL || new URL(request.url).origin
+      const confirmUrl = `${origin}/api/waitlist/confirm?token=${saved.confirmToken}`
+      const sent = await sendWaitlistConfirmation({ to: email, locale, confirmUrl })
+      if (!sent) {
+        return NextResponse.json({ ok: true, status: "pending_no_mail" })
+      }
+      return NextResponse.json({ ok: true, status: "confirm_sent" })
+    }
+
+    return NextResponse.json({ ok: true, status: "confirmed" })
+  } catch {
+    return NextResponse.json({ error: "server" }, { status: 500 })
   }
 }
